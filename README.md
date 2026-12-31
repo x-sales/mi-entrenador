@@ -80,3 +80,87 @@ En el iPhone: abre la URL HTTPS en Safari → Compartir → «Añadir a pantalla
 inicio». Fuera de Claude guarda los datos solo en ese navegador y el chat del
 entrenador no está disponible; exporta/importa la copia JSON desde Progreso
 para mover tus datos.
+
+## Mejora 3: puente de salud (rama `mejora-3-puente-salud`, desde `mejora-2-pwa`)
+
+La PWA no puede leer HealthKit. El puente es un Atajo de iOS que lee Apple
+Salud y entrega sueño y pulso a la app, que los valida, los guarda como
+check-in del día con origen «reloj» y fecha, y decide ámbar/rojo sin teclear.
+Dato con fecha distinta de hoy o fuera de rango (sueño 0–14 h, pulso
+30–130 ppm) no entra como de hoy: se avisa y queda el campo manual.
+
+### La cadena, sin humo
+
+Reloj Huawei → Huawei Salud → Apple Salud → Atajo → Mi entrenador.
+
+- Huawei documenta en su declaración de privacidad que Huawei Health
+  comparte datos de actividad y **sueño** con Apple HealthKit previa
+  autorización, en **Yo → Gestión de privacidad → Compartir datos y
+  autorización** (el texto varía según versión/idioma). Después hay que
+  permitir las categorías en Apple Salud → foto/iniciales → **Apps** →
+  Huawei Health, con **Sueño** activado.
+- Lo que llega a Apple Salud es la **duración total** del sueño; las fases
+  (profundo/ligero/REM) se quedan en Huawei Salud. Para esta app basta: solo
+  usa horas dormidas.
+- El **pulso en reposo** no está garantizado: la ficha de Huawei en la App
+  Store solo promete peso y ejercicio/movimiento en HealthKit, aunque la
+  pantalla de autorización puede listar «Frecuencia cardíaca en reposo».
+  Si en Apple Salud → Explorar → Corazón → Frecuencia cardíaca en reposo no
+  hay muestras de Huawei, el Atajo enviará solo el sueño y el pulso seguirá
+  manual (o hará falta una app puente de terceros tipo Health Sync, que
+  copia desde la nube de Huawei; no se ha instalado ni recomendado aquí).
+- Retraso real: Huawei Salud escribe en Apple Salud cuando sincroniza con el
+  reloj, normalmente al abrirla o en segundo plano con «Actualización en
+  segundo plano» activada y sin modo de bajo consumo. Si al despertar Apple
+  Salud aún no tiene la noche, abre Huawei Salud unos segundos antes de
+  ejecutar el Atajo. No cierres Huawei Salud deslizándola en el selector de
+  apps: iOS deja de despertarla.
+
+### Crear el Atajo «Mi entrenador: salud» (una vez, ~10 min)
+
+En la app **Atajos** → **+** → nombre «Mi entrenador: salud». Añade en orden
+(buscando cada acción por su nombre en español; pueden variar un poco según
+la versión de iOS):
+
+1. **Buscar muestras de salud** → Tipo: **Sueño** · filtro **Fecha de inicio
+   está en las últimas 18 horas** · si ofrece filtro de valor, **Dormido**
+   (evita contar «en la cama» y fases por duplicado).
+2. **Repetir con cada elemento** sobre las muestras. Dentro:
+   **Obtener detalles de muestras de salud** → **Duración**; acumula los
+   segundos en una variable con **Calcular** y **Establecer variable**
+   (`segundosSueno`). Al salir, **Calcular**: `segundosSueno ÷ 3600` →
+   **Establecer variable** `sueno`.
+   Atajo corto si Huawei escribe una sola muestra de duración total:
+   **Obtener detalles de muestras de salud → Duración** sobre la primera
+   muestra y divide entre 3600.
+3. **Buscar muestras de salud** → Tipo: **Frecuencia cardíaca en reposo** ·
+   **Fecha de inicio es hoy** · Ordenar por **Fecha de inicio, más reciente
+   primero** · Límite **1** → **Establecer variable** `pulso`. Si no hay
+   muestras, deja `pulso` vacío: la app acepta solo sueño.
+4. **Fecha** (actual) → **Dar formato a la fecha** → formato personalizado
+   `yyyy-MM-dd` → **Establecer variable** `fecha`.
+5. **Texto**: `sueno=[sueno] pulso=[pulso] fecha=[fecha]` insertando las
+   variables. Ojo: si `sueno` sale con coma decimal, la app la acepta.
+6. Elige una salida:
+   - **Copiar al portapapeles** (recomendado si usas el icono PWA): luego
+     abre Mi entrenador y toca «Pegar datos del reloj (Atajo)». Un toque
+     extra, pero los datos quedan en la PWA instalada.
+   - **URL** con `https://TU-DOMINIO/index.html?sueno=[sueno]&pulso=[pulso]&fecha=[fecha]`
+     y **Abrir URL**: abre Safari, no la PWA instalada, y en iOS Safari y la
+     app de pantalla de inicio pueden guardar datos por separado. Úsala solo
+     si entrenas desde Safari.
+7. Primera ejecución: acepta los permisos de lectura de Salud y de pegado
+   cuando iOS los pida. Pon el Atajo en la pantalla de inicio: al despertar,
+   un toque en el Atajo sustituye a abrir la app y teclear dos campos.
+
+Automatizarlo por hora es posible (Automatización → Hora del día →
+Ejecutar inmediatamente), pero iOS protege los datos de Salud con el móvil
+bloqueado y la noche puede no haber llegado aún a Apple Salud; el toque
+manual al despertar es la vía fiable.
+
+### Métrica
+
+Campos manuales por mañana: 2 → 0 si la cadena Huawei → Apple Salud trae la
+noche (y 2 → 1 si el pulso en reposo no llega). Objetivo: dato real del
+reloj en ≥90 % de los días de entreno en 4 semanas; la app muestra el origen
+y la fecha de cada dato para poder contarlos sin fiarse de la memoria.

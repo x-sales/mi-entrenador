@@ -578,7 +578,7 @@ function save(key){
  },700);
 }
 async function init(){
- loadLocal();route();renderAll();
+ loadLocal();ingestHealthFromURL();route();renderAll();
  setSync('Guardado en este navegador');
  try{
   if(!window.claude||!window.claude.use)return;
@@ -711,11 +711,47 @@ function judge(sl,hr,base){const why=[];let lvl='ok';
  if(sl!=null){if(sl<5){lvl='red';why.push('has dormido menos de 5 h')}else if(sl<6){lvl='amber';why.push('has dormido menos de 6 h')}}
  if(hr!=null&&base){const d=hr-base;if(d>=8){lvl='red';why.push('tu pulso está '+d+' por encima de tu media ('+base+')')}else if(d>=5){if(lvl!=='red')lvl='amber';why.push('tu pulso está '+d+' por encima de tu media ('+base+')')}}
  return{lvl,why}}
-function rdTxt(date){const R=(S.readings||{})[date];if(!R)return'';const p=[];if(R.sleep!=null)p.push(fmt(R.sleep)+' h de sueño');if(R.hr!=null)p.push(R.hr+' ppm');return p.length?' ('+p.join(' · ')+')':''}
+function rdTxt(date){const R=(S.readings||{})[date];if(!R)return'';const p=[];if(R.sleep!=null)p.push(fmt(R.sleep)+' h de sueño');if(R.hr!=null)p.push(R.hr+' ppm');if(R.src==='reloj')p.push('del reloj, '+dm(date));else if(R.src==='manual')p.push('apuntado a mano');return p.length?' ('+p.join(' · ')+')':''}
 function rdInputs(){const R=(S.readings||{})[cur.date]||{},base=readBase();return `<div class="qf"><label class="small">Horas de sueño<input id="rdS" type="number" step="0.1" inputmode="decimal" min="0" max="14" value="${esc(R.sleep??'')}" placeholder="7,5"></label><label class="small">Pulso en reposo (ppm)<input id="rdH" type="number" inputmode="numeric" min="30" max="120" value="${esc(R.hr??'')}" placeholder="${base??55}"></label></div>`}
-function checkinHTML(){const base=readBase();return `<details class="card chk"><summary>Check-in opcional: sueño y pulso</summary><p class="small mut" style="margin:4px 0 8px">Ya estás entrenando; esto no bloquea nada. Si apuntas cómo has dormido y tu pulso en reposo, la app ajusta el resto de la sesión.</p>${rdInputs()}<button class="btn big" data-judge="1">Analizar y ajustar</button><p class="small mut" style="margin:8px 0 0">${base?'Tu pulso en reposo medio: '+base+' ppm.':'Cuando lleves 3 días apuntados calcularé tu pulso medio.'} Sin datos del reloj: <button class="linkbtn" data-ready="ok">estoy bien</button> · <button class="linkbtn" data-ready="amber">regular</button> · <button class="linkbtn" data-ready="red">mal o con molestias</button></p></details>`}
-function readingsCard(){return `<div class="card"><h3>Datos del reloj de hoy</h3><p class="small mut" style="margin:4px 0 8px">Apuntarlos también los días de descanso afina tu pulso medio.</p>${rdInputs()}<button class="btn ghost sm" data-rdsave="1" style="margin-top:8px">Guardar</button>${rdTxt(cur.date)?`<p class="small">Guardado${rdTxt(cur.date)}.</p>`:''}</div>`}
-function saveReading(sl,hr){if(isNaN(sl)&&isNaN(hr))return;S.readings=S.readings||{};const o={...(S.readings[cur.date]||{})};if(!isNaN(sl))o.sleep=Math.max(0,Math.min(14,sl));if(!isNaN(hr))o.hr=Math.max(30,Math.min(130,hr));S.readings[cur.date]=o;const keep={};Object.keys(S.readings).sort().slice(-150).forEach(k=>keep[k]=S.readings[k]);S.readings=keep;save('profile')}
+function checkinHTML(){const base=readBase(),R=(S.readings||{})[cur.date];return `<details class="card chk"><summary>Check-in opcional: sueño y pulso</summary><p class="small mut" style="margin:4px 0 8px">Ya estás entrenando; esto no bloquea nada. Si apuntas cómo has dormido y tu pulso en reposo, la app ajusta el resto de la sesión.</p>${R&&R.src==='reloj'?`<p class="small">Dato del reloj de hoy${esc(rdTxt(cur.date))}. Si no cuadra, corrígelo abajo.</p>`:''}${rdInputs()}<button class="btn big" data-judge="1">Analizar y ajustar</button><button class="btn ghost sm" data-healthpaste="1" style="margin-top:8px">Pegar datos del reloj (Atajo)</button><p class="small mut" id="healthMsg" aria-live="polite"></p><p class="small mut" style="margin:8px 0 0">${base?'Tu pulso en reposo medio: '+base+' ppm.':'Cuando lleves 3 días apuntados calcularé tu pulso medio.'} Sin datos del reloj: <button class="linkbtn" data-ready="ok">estoy bien</button> · <button class="linkbtn" data-ready="amber">regular</button> · <button class="linkbtn" data-ready="red">mal o con molestias</button></p></details>`}
+function readingsCard(){return `<div class="card"><h3>Datos del reloj de hoy</h3><p class="small mut" style="margin:4px 0 8px">Con el Atajo «Mi entrenador: salud» llegan solos desde Apple Salud; si no, apúntalos a mano. También los días de descanso afina tu pulso medio.</p>${rdInputs()}<button class="btn ghost sm" data-rdsave="1" style="margin-top:8px">Guardar</button> <button class="btn ghost sm" data-healthpaste="1" style="margin-top:8px">Pegar datos del reloj (Atajo)</button><p class="small mut" id="healthMsg" aria-live="polite"></p>${rdTxt(cur.date)?`<p class="small">Guardado${rdTxt(cur.date)}.</p>`:''}</div>`}
+function saveReading(sl,hr,meta){if(isNaN(sl)&&isNaN(hr))return;S.readings=S.readings||{};const o={...(S.readings[cur.date]||{})};if(!isNaN(sl))o.sleep=Math.max(0,Math.min(14,sl));if(!isNaN(hr))o.hr=Math.max(30,Math.min(130,hr));o.src=(meta&&meta.src)||'manual';o.at=(meta&&meta.at)||new Date().toISOString();S.readings[cur.date]=o;const keep={};Object.keys(S.readings).sort().slice(-150).forEach(k=>keep[k]=S.readings[k]);S.readings=keep;save('profile')}
+/* Mejora 3 (puente de salud): la PWA no puede leer HealthKit. Un Atajo de
+   iOS lee Apple Salud (donde Huawei Salud escribe el sueño si le diste
+   permiso) y abre la app con ?sueno=7.4&pulso=54&fecha=AAAA-MM-DD, o copia
+   el mismo texto al portapapeles para pegarlo aquí. Nada se inventa: sin
+   fecha de hoy o fuera de rango, el dato no entra como de hoy. */
+function parseHealthParams(q,today){
+ const get=k=>{const v=q.get(k);return v===null||v===''?null:v};
+ const rawS=get('sueno')??get('sleep'),rawH=get('pulso')??get('hr'),rawF=get('fecha')??get('date');
+ if(rawS===null&&rawH===null)return null;
+ const out={ok:false,sleep:null,hr:null,date:rawF||today,src:'reloj',errors:[]};
+ if(rawF&&rawF!==today)out.errors.push('el dato es del '+rawF+', no de hoy; no lo uso como de hoy');
+ if(rawS!==null){const v=parseFloat(String(rawS).replace(',','.'));if(!isFinite(v)||v<=0||v>14)out.errors.push('sueño fuera de rango (0-14 h): '+rawS);else out.sleep=Math.round(v*10)/10}
+ if(rawH!==null){const v=parseFloat(String(rawH).replace(',','.'));if(!isFinite(v)||v<30||v>130)out.errors.push('pulso fuera de rango (30-130 ppm): '+rawH);else out.hr=Math.round(v)}
+ out.ok=out.errors.length===0&&(out.sleep!==null||out.hr!==null);
+ return out}
+function parseHealthText(txt,today){
+ const q=new URLSearchParams();
+ String(txt||'').replace(/(sueno|sleep|pulso|hr|fecha|date)\s*[=:]\s*([0-9][0-9.,-]*)/gi,(m,k,v)=>{q.set(k.toLowerCase(),v);return m});
+ return parseHealthParams(q,today)}
+function applyHealth(h){
+ if(!h||!h.ok)return h;
+ cur.date=h.date;
+ saveReading(h.sleep===null?NaN:h.sleep,h.hr===null?NaN:h.hr,{src:'reloj',at:new Date().toISOString()});
+ const s=ensure();
+ if(!s.end){const j=judge(h.sleep,h.hr,readBase());s.ready=j.lvl;s.readyWhy=j.why;s.readySrc='reloj';save(cur.date)}
+ return h}
+function ingestHealthFromURL(){
+ try{
+  const q=new URLSearchParams(location.search);
+  const h=parseHealthParams(q,ymd(new Date()));
+  if(!h)return null;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(h.ok)applyHealth(h);
+  else setTimeout(()=>{const el=document.querySelector('#healthMsg');if(el)el.textContent='Datos del reloj no usados: '+h.errors.join('; ')+'.'},0);
+  return h;
+ }catch(e){return null}}
 function weeksTraining(){const since=(S.deload&&(S.deload.last||S.deload.from))||'';return new Set(Object.keys(SES).filter(k=>k>since&&anyDone(SES[k])).map(isoWeek)).size}
 function deloadBanner(){
  if(inDeload(cur.date))return `<div class="card dl"><b>Semana de descarga.</b> Mitad de series, mismo peso, RIR 3–4. La semana que viene vuelves a apretar. <button class="linkbtn" data-dl="off">Cancelar descarga</button></div>`;
@@ -788,6 +824,7 @@ $('#exList').addEventListener('click',async ev=>{const t=ev.target,b=t.closest('
  if(b.dataset.flag!==undefined){const s=ensure();if(b.dataset.flag)s.flag[b.dataset.ex]=b.dataset.flag;else delete s.flag[b.dataset.ex];save(cur.date);rerender(b.dataset.ex);return}
  if(b.dataset.judge){const sl=parseFloat($('#rdS').value),hr=parseInt($('#rdH').value,10),base=readBase();saveReading(sl,hr);const j=judge(isNaN(sl)?null:sl,isNaN(hr)?null:hr,base);const s=ensure();s.ready=j.lvl;s.readyWhy=j.why;save(cur.date);renderHoy();return}
  if(b.dataset.rdsave){saveReading(parseFloat($('#rdS').value),parseInt($('#rdH').value,10));renderHoy();return}
+ if(b.dataset.healthpaste){const msg=$('#healthMsg');(async()=>{try{const txt=await navigator.clipboard.readText();const h=parseHealthText(txt,ymd(new Date()));if(h&&h.ok){applyHealth(h);renderHoy()}else if(msg)msg.textContent=h?'Datos del reloj no usados: '+h.errors.join('; ')+'.':'No he encontrado sueño ni pulso en el portapapeles. Ejecuta primero el Atajo «Mi entrenador: salud».'}catch(e){if(msg)msg.textContent='El iPhone no me ha dejado leer el portapapeles. Ejecuta el Atajo y acepta el permiso de pegado, o apunta los datos a mano.'}})();return}
  if(b.dataset.ready!==undefined){const s=ensure();s.ready=b.dataset.ready||null;s.readyWhy=null;save(cur.date);renderHoy();return}
  if(b.dataset.dl){const k=b.dataset.dl;S.deload=S.deload||{};if(k==='on'){S.deload.from=cur.date;S.deload.last=cur.date}if(k==='off')S.deload.from=null;if(k==='later')S.deload.snooze=ymd(new Date(pd(cur.date).getTime()+7*864e5));save('profile');const s=SES[cur.date];if(s){s.deload=inDeload(cur.date);save(cur.date)}renderHoy();return}
  if(b.id==='finish'){const s=ensure();if(!s.start)s.start=Date.now();s.end=Date.now();releaseAwake();stopRest();finishSummary(s,progOf(cur.date).days[cur.day]);save(cur.date);renderHoy();scrollTo(0,0);return}

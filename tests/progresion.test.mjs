@@ -213,3 +213,39 @@ test('inDeload: dura siete días desde que empieza', () => {
   assert.equal(a.inDeload('2027-01-06'), true);
   assert.equal(a.inDeload('2027-01-07'), false);
 });
+
+// El aviso del día (descarga, día flojo, día regular) también tiene que salir en
+// la primera sesión de un ejercicio, cuando todavía no hay historial.
+test('suggest: primera sesión en semana de descarga avisa de la descarga', () => {
+  const a = app();
+  conHistorial(a, {}, { deload: { from: HOY, last: HOY } });
+  const s = plano(a.suggest(press(a)));
+  assert.equal(s.w, 20);
+  assert.equal(s.r, 8);
+  assert.match(s.msg, /Primera vez/);
+  assert.match(s.msg, /Semana de descarga/);
+});
+
+test('suggest: primera sesión en día flojo avisa del día flojo', () => {
+  const a = app();
+  conHistorial(a, { [HOY]: { day: 'A', ready: 'red', ex: {} } });
+  const s = plano(a.suggest(press(a)));
+  assert.match(s.msg, /Primera vez/);
+  assert.match(s.msg, /Día flojo/);
+});
+
+test('suggest: primera sesión en día regular avisa y sigue diciendo con qué peso empezar', () => {
+  const a = app();
+  conHistorial(a, { [HOY]: { day: 'A', ready: 'amber', ex: {} } });
+  const s = plano(a.suggest(press(a)));
+  assert.match(s.msg, /Día regular/);
+  assert.match(s.msg, /20 kg/);
+});
+
+test('suggest: primera sesión en un día normal no añade ningún aviso', () => {
+  const a = app();
+  conHistorial(a, {});
+  const s = plano(a.suggest(press(a)));
+  assert.match(s.msg, /Primera vez/);
+  assert.doesNotMatch(s.msg, /descarga|Día flojo|Día regular/);
+});

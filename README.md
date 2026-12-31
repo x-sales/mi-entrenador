@@ -29,3 +29,23 @@ python3 build.py
 Abierta desde Claude, la app guarda los datos en tu cuenta y usa a Claude para el chat del entrenador, para leer etiquetas y para buscar productos por su código de barras.
 
 Abierta fuera de Claude (en el ordenador o con GitHub Pages) funciona igual, pero guarda los datos solo en ese navegador, y el chat y la búsqueda con Claude no están disponibles.
+
+## Tests
+
+```
+node --test tests/
+```
+
+Cubren la lógica de progresión (subida limpia, al límite, peso bajado a
+mitad, estancamiento, vuelta tras 14 días, día rojo/ámbar, serie sin RIR),
+la validación de alimentos y el escape de nombres. Extraen el código real
+de `src/app.html`; no necesitan red ni dependencias.
+
+## Mejora 1: dato verdad (rama `mejora-1-dato-verdad`)
+
+El RIR solo cuenta si lo tocas: una serie marcada sin tocar el RIR queda
+«sin RIR» y no habilita subida. La progresión tiene en cuenta el peso real
+de cada serie (bajar peso a mitad no cuenta como objetivo cumplido), el
+contador de intentos no se reinicia al cambiar una serie, los nombres de
+alimentos se escapan en todas las pantallas y al guardar un alimento se
+validan los rangos por 100 g (kcal 0–900, proteína/hidratos/grasa 0–100).

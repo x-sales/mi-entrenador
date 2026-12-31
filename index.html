@@ -692,12 +692,17 @@ function baseHist(id,before){return Object.keys(SES).filter(d=>d<before).sort().
 function lastAny(id,before){return Object.keys(SES).filter(d=>d<before&&SES[d].ex&&SES[d].ex[id]&&SES[d].ex[id].some(x=>x.done)&&!((SES[d].flag||{})[id]||'').startsWith('swap')).sort().reverse()[0]}
 function evalSets(e,sets){const reps=sets.map(x=>+x.r||0),rr=sets.map(x=>x.rir).filter(v=>v!==undefined&&v!==null&&v!=='');const avgR=rr.length?rr.reduce((a,b)=>a+ +b,0)/rr.length:null;const top=sets.length>=e.sets&&reps.every(r=>r>=e.rMax);const rirOk=avgR===null||avgR>=rirT(e)-.01;return{reps,avgR,top,rirOk,progress:top&&rirOk}}
 function attempts(e,h){if(!h.length)return 0;const wOf=d=>Math.max(...SES[d].ex[e.id].filter(x=>x.done).map(x=>+x.w||0));const w0=wOf(h[0]);let n=0;for(const d of h){if(wOf(d)!==w0)break;if(evalSets(e,SES[d].ex[e.id].filter(x=>x.done)).progress)break;n++}return n}
+function avisoDia(e){const m=modOf(cur.date),nw=noW(e);
+ if(m==='amber')return 'Día regular: '+(nw?'':'mismo peso, ')+'para una rep antes de lo normal (RIR '+(rirT(e)+1)+'). No cuenta como intento.';
+ if(m==='red')return 'Día flojo: una serie menos y RIR '+(rirT(e)+2)+'. Hoy solo toca mantener.';
+ if(m==='deload')return 'Semana de descarga: mitad de series, mismo peso y RIR 3–4.';
+ return ''}
 function suggest(e){
  const base=S.settings.w[e.id]??e.w,unit=e.u==='seg'?' s':' reps',nw=noW(e);
  const h=baseHist(e.id,cur.date),la=lastAny(e.id,cur.date);
  const lastSets=la?SES[la].ex[e.id].filter(x=>x.done):null;
  const last=lastSets?{w:Math.max(...lastSets.map(x=>+x.w||0)),reps:lastSets.map(x=>+x.r||0),rir:lastSets.map(x=>x.rir)}:null;
- if(!lastSets){const w=roundLoad(e,base,0);return{w,r:e.rMin,msg:nw?'Primera vez: busca '+e.rMin+unit+' con buena técnica.':'Primera vez: empieza con '+fmt(w)+' kg y deja '+rirT(e)+' reps en reserva.'}}
+ if(!lastSets){const w=roundLoad(e,base,0),av=avisoDia(e);return{w,r:e.rMin,msg:(nw?'Primera vez: busca '+e.rMin+unit+' con buena técnica.':'Primera vez: empieza con '+fmt(w)+' kg y deja '+rirT(e)+' reps en reserva.')+(av?' '+av:'')}}
  const ref=h.length?SES[h[0]].ex[e.id].filter(x=>x.done):lastSets;
  const w0=Math.max(...ref.map(x=>+x.w||0)),ev=evalSets(e,ref);
  const gap=Math.round((pd(cur.date)-pd(la))/864e5);
@@ -709,10 +714,8 @@ function suggest(e){
  else{const att=attempts(e,h),maxA=S.settings.goal==='definicion'?4:3;
   if(!nw&&att>=maxA){w=roundLoad(e,w0*.9,-1);msg=att+' sesiones sin subir con '+fmt(w0)+' kg: baja a '+fmt(w)+' kg y vuelve a construir. Si se atasca otra vez, cámbialo por una alternativa.';tag='estanco'}
   else{const low=ev.reps.some(x=>x<e.rMin);r=low?e.rMin:Math.min(e.rMax,Math.min(...ev.reps)+1);msg=(low?'Mantén '+(nw?'la carga':fmt(w)+' kg')+' y busca '+e.rMin+unit+' en todas.':'Mismo peso; intenta '+r+unit+' por serie.')+(att>0&&!nw?' Intento '+(att+1)+' de '+maxA+'.':'')}}
- const m=modOf(cur.date);
- if(m==='amber')msg='Día regular: '+(nw?'':'mismo peso, ')+'para una rep antes de lo normal (RIR '+(rirT(e)+1)+'). No cuenta como intento.';
- if(m==='red')msg='Día flojo: una serie menos y RIR '+(rirT(e)+2)+'. Hoy solo toca mantener.';
- if(m==='deload')msg='Semana de descarga: mitad de series, mismo peso y RIR 3–4.';
+ const av=avisoDia(e);
+ if(av)msg=av;
  return{w,r,msg,last,tag};
 }
 function stp(id,f,val,step,unit){return `<div class="stp"><button class="pm" data-ex="${id}" data-f="${f}" data-d="${-step}" aria-label="Menos ${unit}">−</button><input type="number" inputmode="decimal" step="any" min="0" data-ex="${id}" data-f="${f}" value="${esc(val)}" aria-label="${unit}"><button class="pm" data-ex="${id}" data-f="${f}" data-d="${step}" aria-label="Más ${unit}">+</button></div>`}

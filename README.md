@@ -17,12 +17,31 @@ App personal de entrenamiento y nutrición en una sola página HTML:
 | `src/app.html` | El código fuente de la app. |
 | `src/fig.js` | Las animaciones de los ejercicios. |
 | `build.py` | Une los dos anteriores en `index.html`. |
+| `tests/` | Pruebas de la progresión y del plan editado. |
 
 Después de cambiar algo en `src/`, genera la app de nuevo:
 
 ```
 python3 build.py
 ```
+
+Y comprueba que el `index.html` publicado es exactamente lo que genera `build.py`
+(esto es lo que falla en CI si se te olvida regenerarlo):
+
+```
+python3 build.py --check
+```
+
+## Pruebas
+
+```
+node --test
+```
+
+Comprueban cuándo sube el peso y cuándo lo repite, las series de la semana de
+descarga y del día flojo, el plan que editas (`applyPlan`) y que `index.html`
+coincida con `src/`. No hacen falta dependencias: la app se carga en un DOM
+mínimo de Node.
 
 ## Dónde funciona cada cosa
 

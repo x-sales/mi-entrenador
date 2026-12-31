@@ -49,3 +49,34 @@ de cada serie (bajar peso a mitad no cuenta como objetivo cumplido), el
 contador de intentos no se reinicia al cambiar una serie, los nombres de
 alimentos se escapan en todas las pantallas y al guardar un alimento se
 validan los rangos por 100 g (kcal 0–900, proteína/hidratos/grasa 0–100).
+
+## Mejora 2: PWA instalable (rama `mejora-2-pwa`, desde `mejora-1-dato-verdad`)
+
+Instalable en la pantalla de inicio, pantalla completa y apertura sin
+conexión: `manifest.webmanifest`, `sw.js` (cachea `index.html`, manifest e
+icono) e `icon.svg`. Sin fuentes ni código de terceros desde CDN: tipografía
+del sistema y fuera ZXing (pesaba más que la app); el código de barras se lee
+con `BarcodeDetector` donde exista —en Safari iOS no existe— o escribiendo el
+número a mano. El check-in de sueño/pulso es opcional y aparece tras la
+primera serie, sin bloquear el entreno.
+
+Temporizador de descanso: Wake Lock mantiene la pantalla encendida durante la
+sesión y los pitidos se programan en el reloj de audio. Límite de iOS: una PWA
+no puede programar una notificación local futura (Safari no tiene Notification
+Triggers) y el push exige un servidor que envíe en ese momento; si bloqueas el
+móvil a mano, el aviso llega al desbloquear (notificación si diste permiso con
+el botón «Avisos» de la barra de descanso).
+
+### Servirla e instalarla
+
+Necesita HTTPS (o `localhost`): el service worker no se registra en `file://`
+ni dentro de Claude. Con cualquier servidor estático sobre la raíz del repo:
+
+```
+python3 -m http.server 8000   # solo para probar en local
+```
+
+En el iPhone: abre la URL HTTPS en Safari → Compartir → «Añadir a pantalla de
+inicio». Fuera de Claude guarda los datos solo en ese navegador y el chat del
+entrenador no está disponible; exporta/importa la copia JSON desde Progreso
+para mover tus datos.

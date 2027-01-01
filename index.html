@@ -800,6 +800,20 @@ sb.auth.onAuthStateChange(async(ev)=>{
   const np=prompt("Escribe tu nueva contraseña de FORJA (mínimo 6 caracteres):");
   if(np&&np.length>=6){const{error}=await sb.auth.updateUser({password:np});setStatus(error?("Error: "+error.message):"Contraseña cambiada. Ya estás dentro.")}
  }});
+
+/* enlace de recuperacion: pantalla visible, sin prompt */
+if(location.hash.includes("type=recovery")){
+ document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="tab-cuenta");
+ const st=document.querySelector("#authStatus");
+ st.innerHTML='Enlace válido. Escribe tu <b>nueva contraseña</b> abajo y pulsa «Guardar nueva contraseña».';
+ const b=document.createElement("button");b.className="btn";b.textContent="Guardar nueva contraseña";
+ b.onclick=async()=>{const np=document.querySelector("#authCode").value;
+  if(!np||np.length<8){st.textContent="La contraseña debe tener mínimo 8 caracteres.";return}
+  const{error}=await sb.auth.updateUser({password:np});
+  st.textContent=error?("Error: "+error.message):"Contraseña cambiada. Ya estás dentro de tu cuenta.";
+  if(!error){history.replaceState(null,"",location.pathname);loadData()}};
+ document.querySelector("#authForm").appendChild(b);
+}
 /* importar copia original a la cuenta */
 document.querySelector("#importFile").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;

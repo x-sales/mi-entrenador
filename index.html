@@ -46,7 +46,7 @@ border-radius:12px;color:var(--ink);font:inherit;font-weight:700;text-align:cent
 .btn:disabled{opacity:.45}
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 92%,transparent);
 backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-nav .in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav .in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 nav button{min-height:52px;border-radius:14px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:800;cursor:pointer}
 nav button[aria-pressed=true]{background:var(--surface2);color:var(--ink)}
 section[hidden]{display:none}
@@ -206,6 +206,22 @@ nav button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
   <div class="card"><h2>Calidad del dato</h2><div id="quality"></div></div>
  </section>
 
+
+ <section id="tab-entrenador" hidden>
+  <h1>Tu entrenador</h1>
+  <p class="mut small">Skynet, con tus datos de FORJA delante: sueño, readiness, sesiones y nutrición. Responde en minutos en tu franja de entreno, no en segundos.</p>
+  <div class="card" id="chatBox" style="display:flex;flex-direction:column;gap:10px;min-height:300px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+   <button class="chip" data-q="¿Cómo ves el entreno de hoy con mi readiness?">¿Cómo ves hoy?</button>
+   <button class="chip" data-q="¿Subo peso en el primer ejercicio o repito?">¿Subo peso?</button>
+   <button class="chip" data-q="¿Qué ceno hoy para llegar a la proteína?">¿Qué ceno?</button>
+  </div>
+  <div style="display:flex;gap:8px">
+   <input id="chatInput" type="text" placeholder="Pregunta a tu entrenador…" style="flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;font:inherit">
+   <button id="chatSend" style="min-height:52px;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;padding:0 18px">Enviar</button>
+  </div>
+  <p class="small mut" id="chatStatus"></p>
+ </section>
  <section id="tab-cuenta" hidden>
   <h1>Cuenta y salud</h1>
   <div class="card"><h2>Tu cuenta FORJA</h2>
@@ -262,6 +278,7 @@ nav button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
  <button data-tab="hoy" aria-pressed="true">Hoy</button>
  <button data-tab="calendario" aria-pressed="false">Calendario</button>
  <button data-tab="analisis" aria-pressed="false">Análisis</button>
+ <button data-tab="entrenador" aria-pressed="false">Entrenador</button>
  <button data-tab="cuenta" aria-pressed="false">Cuenta</button>
 </div></nav>
 <script>
@@ -585,7 +602,7 @@ $("#exportBtn").onclick=()=>{const a=document.createElement("a");
  a.download="mi-entrenador-4-datos.json";a.click();URL.revokeObjectURL(a.href)};
 
 $$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
- ["hoy","calendario","analisis","cuenta"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab);scrollTo(0,0)});
+ ["hoy","calendario","analisis","entrenador","cuenta"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab);scrollTo(0,0)});
 function dayScore(d){let s=72+(d.sleep-7)*9-(d.hr-55)*2;return Math.max(5,Math.min(99,Math.round(s)))}
 function renderCalendar(){const days=DATA.days,byDate=Object.fromEntries(days.map(d=>[d.date,d]));
  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
@@ -760,6 +777,28 @@ document.querySelector("#finishBtn").addEventListener("click",async()=>{
     rir:rirBtn?+rirBtn.dataset.rir:null,rir_explicit:!!rirBtn,done})})});
  const {error:e2}=await sb.from("sets").upsert(rows,{onConflict:"session_id,exercise_id,set_index"});
  $("#finishMsg").textContent+=e2?(" Series no guardadas: "+e2.message):" Guardado en tu cuenta FORJA."});
+
+/* chat con el entrenador (Skynet) */
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function loadChat(){
+ if(!user){$("#chatStatus").textContent="Entra en Cuenta para hablar con tu entrenador.";return}
+ const {data,error}=await sb.from("coach_messages").select("role,body,created_at").order("created_at").limit(100);
+ if(error){$("#chatStatus").textContent="Chat no disponible: "+error.message;return}
+ $("#chatBox").innerHTML=(data||[]).map(m=>`<div style="max-width:88%;padding:10px 14px;border-radius:16px;${m.role==="user"?"align-self:flex-end;background:var(--accent);color:var(--on-accent)":"align-self:flex-start;background:var(--surface2)"}">${esc(m.body)}</div>`).join("")||'<p class="mut small">Sin mensajes todavía. Pregunta lo que quieras: entreno, técnica, cena, suplementos.</p>';
+ $("#chatStatus").textContent=""}
+async function sendChat(text){
+ if(!user){$("#chatStatus").textContent="Entra en Cuenta primero.";return}
+ const body=(text||$("#chatInput").value).trim();if(!body)return;
+ $("#chatInput").value="";
+ const {error}=await sb.from("coach_messages").insert({user_id:user.id,role:"user",body});
+ if(error){$("#chatStatus").textContent="No se pudo enviar: "+error.message;return}
+ $("#chatStatus").textContent="Enviado. Skynet responde en minutos en tu franja de entreno.";
+ loadChat()}
+$("#chatSend").onclick=()=>sendChat();
+$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>sendChat(b.dataset.q));
+setInterval(()=>{if(user&&!document.querySelector("#tab-entrenador").hidden)loadChat()},20000);
+const _ra=refreshAuth;refreshAuth=async()=>{await _ra();loadChat()};
 /* proteína rápida a la cuenta */
 document.querySelectorAll("[data-prot]").forEach(b=>b.addEventListener("click",async()=>{
  if(!user)return;

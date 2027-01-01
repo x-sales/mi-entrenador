@@ -266,7 +266,7 @@ nav button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
   </div>
   <div class="card">
    <h2>Probar con tus datos reales</h2>
-   <p class="small mut">Importa la copia de seguridad de la app actual y el análisis se recalcula sobre tus sesiones y lecturas. Nada sale de este navegador en el prototipo.</p>
+   <p class="small mut">Importa la copia de seguridad de la app actual y el análisis se recalcula sobre tus sesiones y lecturas. Se guarda en tu cuenta FORJA.</p>
    <input type="file" id="importFile" accept=".json,application/json" aria-label="Importar copia de seguridad">
    <p class="small" id="importMsg" aria-live="polite"></p>
    <button class="btn ghost" id="exportBtn">Exportar datos del prototipo (JSON)</button>
@@ -778,6 +778,28 @@ document.querySelector("#finishBtn").addEventListener("click",async()=>{
  const {error:e2}=await sb.from("sets").upsert(rows,{onConflict:"session_id,exercise_id,set_index"});
  $("#finishMsg").textContent+=e2?(" Series no guardadas: "+e2.message):" Guardado en tu cuenta FORJA."});
 
+
+/* importar copia original a la cuenta */
+document.querySelector("#importFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!user){document.querySelector("#importMsg").textContent+=" Entra en tu cuenta para guardarlo de forma permanente.";return}
+ try{
+  const j=JSON.parse(await f.text());const S=j.S||j.profile||{},SES=j.SES||j.sessions||{},readings=S.readings||{};
+  const rRows=Object.entries(readings).filter(([,r])=>r.sleep>0).map(([date,r])=>({user_id:user.id,date,sleep_h:r.sleep,resting_hr:r.hr||null,hrv_ms:r.hrv||null,source:"import"}));
+  if(rRows.length){const{error}=await sb.from("readings").upsert(rRows,{onConflict:"user_id,date"});if(error)throw error}
+  let nSes=0;
+  for(const[date,s]of Object.entries(SES)){
+   const ex=s.ex||{};const done=Object.values(ex).flat().filter(x=>x.done);
+   if(!done.length)continue;
+   const{data:sess,error}=await sb.from("sessions").upsert({user_id:user.id,date,day:s.day||"A"},{onConflict:"user_id,date"}).select("id").single();
+   if(error)throw error;
+   const rows=[];
+   for(const[id,list]of Object.entries(ex))list.forEach((x,i)=>rows.push({user_id:user.id,session_id:sess.id,exercise_id:id,set_index:i,weight_kg:+x.w||null,reps:+x.r||null,rir:x.rirExplicit?+x.rir:null,rir_explicit:!!x.rirExplicit,done:!!x.done}));
+   if(rows.length){const{error:e2}=await sb.from("sets").upsert(rows,{onConflict:"session_id,exercise_id,set_index"});if(e2)throw e2}
+   nSes++}
+  document.querySelector("#importMsg").textContent=`Guardado en tu cuenta: ${rRows.length} lecturas y ${nSes} sesiones. Ya no son datos de demostración.`;
+  loadData();
+ }catch(err){document.querySelector("#importMsg").textContent="No se guardó en la cuenta: "+err.message}});
 /* chat con el entrenador (Skynet) */
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function loadChat(){

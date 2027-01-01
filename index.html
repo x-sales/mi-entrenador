@@ -126,7 +126,7 @@ body{padding-bottom:118px}
 </style></head><body>
 <div class="wrap">
  <div class="demoBar" id="demoBar">Estás viendo <b>datos de ejemplo</b>. Entra en Cuenta e importa tu copia para ver los tuyos.</div>
- <div class="top"><span class="brand">FORJA · MI ENTRENADOR <span class="tiny mut">v4</span></span><span class="badge" id="srcBadge">datos: <b>demostración</b></span></div>
+ <div class="top"><span class="brand">FORJA · MI ENTRENADOR <span class="tiny mut">v5</span></span><span class="badge" id="srcBadge">datos: <b>demostración</b></span></div>
 
  <section id="tab-hoy">
   <h1 id="hTitle">Hoy</h1>
@@ -161,8 +161,8 @@ body{padding-bottom:118px}
    <div class="check"><button aria-pressed="false" aria-label="Hecho">✓</button><div><b>Segunda aproximación</b><div class="small mut">18 kg × 4, velocidad y control.</div></div></div>
    <p class="tiny mut" id="warmMsg">Tres toques y a la primera serie efectiva, ya caliente.</p></div>
   <div class="card">
-   <div class="exhead"><h2 style="margin:0">Sesión A · Empuje</h2><span class="pill" id="setCount">0/9 series</span></div>
-   <p class="small mut" style="margin:4px 0 2px">Los mismos 9 ejercicios de tu sesión A original. Al marcar ✓ una serie, el descanso arranca solo con su tiempo. El RIR solo cuenta si lo tocas.</p>
+   <div class="exhead"><h2 style="margin:0" id="sessTitle">Sesión A · Empuje</h2><span class="pill" id="setCount">0/9 series</span></div>
+   <p class="small mut" id="sessSub" style="margin:4px 0 2px">Los mismos 9 ejercicios de tu sesión A original. Al marcar ✓ una serie, el descanso arranca solo con su tiempo. El RIR solo cuenta si lo tocas.</p>
    <div class="tempo" aria-hidden="true"><i id="sessBar"></i></div>
    <div style="display:flex;gap:8px;margin:8px 0"><button class="chip" id="dayA" aria-pressed="true">Sesión A · Empuje</button><button class="chip" id="dayB" aria-pressed="false">Sesión B · Tirón y pierna</button></div><div id="exList"></div>
    <div class="row"><div><b>Descanso</b><div class="small mut">Al terminar, pitido y push aunque bloquees el móvil.</div></div>
@@ -355,7 +355,7 @@ function renderSession(){
  $$(".rir button").forEach(b=>b.onclick=()=>{const g=b.parentElement;
   g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))});
  countSets()}
-function setDay(d){window.DAY=d;EX=d==="A"?EXA:EXB;document.querySelector("#dayA").setAttribute("aria-pressed",d==="A");document.querySelector("#dayB").setAttribute("aria-pressed",d==="B");renderSession();animateMinis()}
+function setDay(d){window.DAY=d;EX=d==="A"?EXA:EXB;document.querySelector("#sessTitle").textContent=d==="A"?"Sesión A · Empuje":"Sesión B · Tirón y pierna";document.querySelector("#sessSub").textContent=(d==="A"?"Los mismos 9 ejercicios de tu sesión A original.":"Los mismos 8 ejercicios de tu sesión B original.")+" Al marcar ✓ una serie, el descanso arranca solo con su tiempo. El RIR solo cuenta si lo tocas.";document.querySelector("#dayA").setAttribute("aria-pressed",d==="A");document.querySelector("#dayB").setAttribute("aria-pressed",d==="B");renderSession();animateMinis()}
 document.querySelector("#dayA").onclick=()=>setDay("A");
 document.querySelector("#dayB").onclick=()=>setDay("B");
 

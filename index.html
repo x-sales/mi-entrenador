@@ -126,7 +126,7 @@ body{padding-bottom:118px}
 </style></head><body>
 <div class="wrap">
  <div class="demoBar" id="demoBar">Estás viendo <b>datos de ejemplo</b>. Entra en Cuenta e importa tu copia para ver los tuyos.</div>
- <div class="top"><span class="brand">FORJA · MI ENTRENADOR <span class="tiny mut">v3</span></span><span class="badge" id="srcBadge">datos: <b>demostración</b></span></div>
+ <div class="top"><span class="brand">FORJA · MI ENTRENADOR <span class="tiny mut">v4</span></span><span class="badge" id="srcBadge">datos: <b>demostración</b></span></div>
 
  <section id="tab-hoy">
   <h1 id="hTitle">Hoy</h1>
@@ -322,23 +322,23 @@ let DATA=seed();
 
 const EXA=[
 {id:"pa1",n:"Press de banca con mancuernas",fig:"pa1",tag:"pecho · 8–12 · kg/mancuerna",w:20,r:10,sets:4,rest:120},
-{id:"pa2",n:"Press inclinado con mancuernas",tag:"pecho alto · 10–12 · kg/mancuerna",w:18,r:11,sets:3,rest:90},
-{id:"pa3",n:"Aperturas con mancuernas",tag:"pecho · 12–15 · kg/mancuerna",w:12,r:13,sets:3,rest:75},
-{id:"pa4",n:"Press de hombro sentado",tag:"hombro · 8–12 · kg/mancuerna",w:16,r:10,sets:3,rest:90},
-{id:"pa5",n:"Elevaciones laterales",tag:"hombro · 12–20 · kg/mancuerna",w:8,r:15,sets:3,rest:60},
-{id:"pa6",n:"Press francés con barra",tag:"tríceps · 10–12 · kg total",w:22,r:11,sets:3,rest:75},
-{id:"pa7",n:"Fondos entre banco y silla",tag:"tríceps · 12–20 · peso corporal",w:0,r:15,sets:3,rest:60},
-{id:"pa8",n:"Plancha (frontal y lateral)",tag:"core · 30–60 seg",w:0,r:45,sets:3,rest:45},
-{id:"a6",n:"Abdominales (recto y oblicuos)",tag:"core · 50 reps",w:0,r:50,sets:4,rest:60}];
+{id:"pa2",fig:"pa2",n:"Press inclinado con mancuernas",tag:"pecho alto · 10–12 · kg/mancuerna",w:18,r:11,sets:3,rest:90},
+{id:"pa3",fig:"pa3",n:"Aperturas con mancuernas",tag:"pecho · 12–15 · kg/mancuerna",w:12,r:13,sets:3,rest:75},
+{id:"pa4",fig:"pa4",n:"Press de hombro sentado",tag:"hombro · 8–12 · kg/mancuerna",w:16,r:10,sets:3,rest:90},
+{id:"pa5",fig:"pa5",n:"Elevaciones laterales",tag:"hombro · 12–20 · kg/mancuerna",w:8,r:15,sets:3,rest:60},
+{id:"pa6",fig:"pa6",n:"Press francés con barra",tag:"tríceps · 10–12 · kg total",w:22,r:11,sets:3,rest:75},
+{id:"pa7",fig:"pa7",n:"Fondos entre banco y silla",tag:"tríceps · 12–20 · peso corporal",w:0,r:15,sets:3,rest:60},
+{id:"pa8",fig:"pa8",n:"Plancha (frontal y lateral)",tag:"core · 30–60 seg",w:0,r:45,sets:3,rest:45},
+{id:"a6",fig:"a6",n:"Abdominales (recto y oblicuos)",tag:"core · 50 reps",w:0,r:50,sets:4,rest:60}];
 const EXB=[
 {id:"pb9",n:"Sentadilla búlgara con mancuernas",fig:"pb9",tag:"pierna · 8–12 por pierna · kg/mancuerna",w:10,r:10,sets:3,rest:90},
-{id:"pb2",n:"Peso muerto rumano con barra",tag:"femoral y glúteo · 8–12 · kg total",w:26,r:10,sets:4,rest:120},
-{id:"pb3",n:"Zancadas caminando",tag:"pierna · 10–12 · kg/mancuerna",w:16,r:11,sets:3,rest:90},
+{id:"pb2",fig:"pb2",n:"Peso muerto rumano con barra",tag:"femoral y glúteo · 8–12 · kg total",w:26,r:10,sets:4,rest:120},
+{id:"pb3",fig:"pb3",n:"Zancadas caminando",tag:"pierna · 10–12 · kg/mancuerna",w:16,r:11,sets:3,rest:90},
 {id:"pb4",n:"Remo a una mano",fig:"pb4",tag:"espalda · 8–12 · kg/mancuerna",w:24,r:10,sets:4,rest:90},
-{id:"pb5",n:"Remo con barra inclinado",tag:"espalda · 8–12 · kg total",w:26,r:10,sets:3,rest:90},
-{id:"pb6",n:"Curl de bíceps alterno",tag:"bíceps · 8–12 · kg/mancuerna",w:18,r:10,sets:3,rest:60},
-{id:"pb7",n:"Curl martillo",tag:"bíceps · 10–12 · kg/mancuerna",w:14,r:11,sets:2,rest:60},
-{id:"pb8",n:"Gemelos de pie a una pierna",tag:"gemelos · 12–20 · kg (1 mancuerna)",w:22,r:15,sets:4,rest:45}];
+{id:"pb5",fig:"pb5",n:"Remo con barra inclinado",tag:"espalda · 8–12 · kg total",w:26,r:10,sets:3,rest:90},
+{id:"pb6",fig:"pb6",n:"Curl de bíceps alterno",tag:"bíceps · 8–12 · kg/mancuerna",w:18,r:10,sets:3,rest:60},
+{id:"pb7",fig:"pb7",n:"Curl martillo",tag:"bíceps · 10–12 · kg/mancuerna",w:14,r:11,sets:2,rest:60},
+{id:"pb8",fig:"pb8",n:"Gemelos de pie a una pierna",tag:"gemelos · 12–20 · kg (1 mancuerna)",w:22,r:15,sets:4,rest:45}];
 let EX=EXA;window.DAY="A";
 function renderSession(){
  $("#exList").innerHTML=EX.map((e,ei)=>`<div class="ex" data-exid="${e.id}"><div class="exhead"><div><h3>${e.n}</h3><span class="tiny mut">${e.tag}</span></div>${e.fig?`<svg class="mini" data-mini="${e.fig}" viewBox="0 0 200 140" aria-hidden="true"></svg>`:""}</div>
@@ -372,12 +372,73 @@ const FIG={
  pb9:{eq:"bulg",muscle:"Cuádriceps y glúteo",A:{h:[104,84],t:8,hand:[111,86],eb:1,foot:[118,132],kb:-1,foot2:[64,97],kb2:-1},B:{h:[98,104],t:18,hand:[112,107]},
   notes:["Empeine trasero en el banco, pie delantero adelantado lo justo.","Baja en vertical hasta que la rodilla trasera casi toque el suelo.","Sube empujando con todo el pie delantero."],
   errors:["Pie delantero demasiado cerca: la rodilla se adelanta y se carga.","Empujar con la pierna de atrás o rebotar abajo."],
-  guides:[["tronco firme","sh"],["rodilla sobre el pie","kn"]],muscles:[["Cuádriceps",100,"kn",2,-8],["Glúteo",65,"sh",-26,34]],err:{foot:[102,132]},errLabel:"Error: pie demasiado cerca"}
+  guides:[["tronco firme","sh"],["rodilla sobre el pie","kn"]],muscles:[["Cuádriceps",100,"kn",2,-8],["Glúteo",65,"sh",-26,34]],err:{foot:[102,132]},errLabel:"Error: pie demasiado cerca"},
+ pa2:{eq:"incl",muscle:"Pecho alto y hombro",A:{h:[128,94],t:-58,hand:[100,64],eb:1,foot:[150,132],kb:-1},B:{hand:[104,30]},
+  notes:["Banco a unos 30°: más inclinación trabaja más hombro que pecho.","Baja hasta la parte alta del pecho, a la altura de las clavículas.","Sube en línea vertical sin arquear la zona lumbar."],
+  errors:["Inclinar el banco a 45° o más.","Perder la retracción de escápulas al subir."],
+  guides:[["banco ≈ 30°","sh"],["a las clavículas","ha"]],muscles:[["Pecho",100,"sh",2,8],["Hombro",50,"sh",10,-6]],err:{hand:[86,52]},errLabel:"Error: bajar demasiado abierto"},
+ pa3:{eq:"flat",muscle:"Pecho",A:{h:[132,88],t:-90,hand:[95,46],eb:1,foot:[152,132],kb:-1},B:{hand:[80,86]},
+  notes:["Empieza con las mancuernas arriba, palmas enfrentadas y codos ligeramente flexionados.","Abre en arco hasta notar estiramiento en el pecho, sin bajar más allá de la línea del cuerpo.","Cierra como si abrazaras un barril, manteniendo el mismo ángulo de codo."],
+  errors:["Estirar los codos del todo: riesgo para el hombro.","Usar tanto peso que acabe siendo un press."],
+  guides:[["codo semiflexionado","el"],["arco amplio","ha"]],muscles:[["Pecho",100,"sh",2,8]],err:{hand:[66,102]},errLabel:"Error: bajar más allá del cuerpo"},
+ pa4:{eq:"seat",muscle:"Hombro y tríceps",A:{h:[98,97],t:0,hand:[104,54],eb:1,foot:[126,132],kb:-1},B:{hand:[101,14]},
+  notes:["Respaldo vertical, espalda apoyada y abdomen firme.","Empieza con las mancuernas a la altura de las orejas y los codos algo adelantados.","Empuja hasta casi juntarlas arriba, sin bloquear los codos de golpe."],
+  errors:["Arquear la espalda para mover más peso.","Bajar poco: pierdes recorrido."],
+  guides:[["espalda apoyada","sh"],["codos adelantados","el"]],muscles:[["Hombro",100,"sh",8,-4],["Tríceps",50,"el",0,0]],err:{t:-18},errLabel:"Error: arquear la espalda"},
+ pa5:{muscle:"Hombro lateral",A:{h:[100,84],t:0,hand:[108,92],eb:1,foot:[100,132],kb:-1},B:{hand:[142,54]},
+  notes:["De pie, el tronco un poco inclinado hacia delante y los codos algo flexionados.","Sube los brazos hacia los lados hasta la altura de los hombros, guiando con los codos.","Baja en 2–3 s, sin dejar caer el peso."],
+  errors:["Balancear el cuerpo para subir.","Subir por encima del hombro o encoger el trapecio."],
+  guides:[["guía con el codo","el"],["hasta el hombro","ha"]],muscles:[["Hombro",100,"sh",8,-4]],err:{hand:[150,34]},errLabel:"Error: subir por encima del hombro"},
+ pa6:{eq:"flat",prop:"bar",muscle:"Tríceps",A:{h:[132,88],t:-90,hand:[77,80],eb:1,foot:[152,132],kb:-1},B:{hand:[93,46]},
+  notes:["Tumbado, barra sobre el pecho con los brazos estirados y agarre a la anchura de los hombros.","Flexiona solo los codos y baja la barra hacia la frente o justo por detrás de la cabeza.","Extiende los codos sin moverlos de sitio."],
+  errors:["Abrir los codos hacia fuera.","Mover los hombros y convertirlo en un press."],
+  guides:[["codos quietos","el"],["a la frente","ha"]],muscles:[["Tríceps",100,"el",0,0]],err:{hand:[93,66]},errLabel:"Error: mover los hombros"},
+ pa7:{eq:"dips",prop:"none",muscle:"Tríceps y pecho",A:{h:[88,104],t:-5,hand:[80,92],eb:1,foot:[140,96],kb:-1},B:{h:[84,86]},
+  notes:["Manos en el borde del banco a la anchura de la cadera, dedos hacia delante; talones en la silla.","Baja la cadera pegada al banco hasta que el codo forme 90°.","Empuja estirando los brazos, sin encoger los hombros."],
+  errors:["Bajar más de 90°: estrés en la parte delantera del hombro.","Separar la cadera del banco."],
+  guides:[["cadera pegada","sh"],["codo a 90°","el"]],muscles:[["Tríceps",100,"el",0,0],["Pecho",50,"sh",4,6]],err:{h:[96,112]},errLabel:"Error: cadera separada del banco"},
+ pa8:{eq:"mat",prop:"none",muscle:"Abdomen y core",A:{h:[68,113],t:90,hand:[126,131],eb:1,foot:[18,131],kb:1},B:{h:[68,110]},
+  notes:["Antebrazos en el suelo y codos justo debajo de los hombros.","Aprieta glúteos y abdomen: cuerpo en línea recta de cabeza a talones.","Respira con normalidad. En la lateral, apóyate en un antebrazo y sube la cadera."],
+  errors:["Dejar caer la cadera o subirla en pico.","Aguantar la respiración."],
+  guides:[["línea recta","sh"],["codo bajo el hombro","el"]],muscles:[["Abdomen",100,"sh",-16,8]],err:{h:[68,124]},errLabel:"Error: cadera caída"},
+ a6:{eq:"mat",prop:"none",muscle:"Abdomen y oblicuos",A:{h:[104,127],t:-90,hand:[72,117],eb:1,foot:[138,131],kb:-1},B:{t:-58,hand:[82,96]},
+  notes:["Tumbado boca arriba, rodillas flexionadas y pies apoyados; manos en las sienes o cruzadas sobre el pecho.","Delante: sube enrollando la columna hasta despegar los omóplatos y baja despacio, sin apoyar del todo la cabeza.","Hacia un lado: al subir, gira el tronco y lleva el hombro hacia la rodilla contraria. Haz las 50 de un lado y después las 50 del otro.","Suelta el aire al subir y mantén un ritmo constante: mejor 50 limpias que 50 con impulso."],
+  errors:["Tirar del cuello con las manos.","Subir con impulso o despegar la zona lumbar del suelo."],
+  guides:[["enrolla la columna","sh"],["manos sin tirar","ha"]],muscles:[["Abdomen",100,"sh",-14,10]],err:{t:-30,hand:[96,88]},errLabel:"Error: subir con impulso"},
+ pb2:{prop:"bar",muscle:"Femoral y glúteo",A:{h:[100,80],t:0,hand:[104,84],eb:1,foot:[102,132],kb:-1},B:{h:[90,84],t:78,hand:[126,116]},
+  notes:["De pie, barra a la altura de los muslos y rodillas ligeramente flexionadas.","Lleva la cadera atrás deslizando la barra pegada a las piernas, con la espalda recta.","Baja hasta notar tensión en el femoral (media espinilla) y sube apretando el glúteo."],
+  errors:["Redondear la espalda.","Doblar las rodillas como en una sentadilla."],
+  guides:[["cadera atrás","sh"],["barra pegada","ha"]],muscles:[["Femoral",100,"kn",-8,-16],["Glúteo",100,"sh",-30,36]],err:{t:95},errLabel:"Error: redondear la espalda"},
+ pb3:{muscle:"Cuádriceps y glúteo",A:{h:[100,80],t:0,hand:[101,86],eb:1,foot:[104,132],kb:-1,foot2:[96,132],kb2:-1},B:{h:[100,104],hand:[101,110],foot:[128,132],foot2:[70,132]},
+  notes:["Tronco erguido y una mancuerna en cada mano.","Da un paso largo y baja hasta que la rodilla trasera casi toque el suelo.","Empuja con el talón delantero y avanza con la otra pierna."],
+  errors:["Paso corto: la rodilla delantera se adelanta demasiado.","Inclinar el tronco hacia delante."],
+  guides:[["tronco erguido","sh"],["paso largo","kn"]],muscles:[["Cuádriceps",100,"kn",2,-8],["Glúteo",100,"sh",-26,34]],err:{foot:[112,132]},errLabel:"Error: paso demasiado corto"},
+ pb5:{prop:"bar",muscle:"Espalda y bíceps",A:{h:[94,82],t:55,hand:[128,100],eb:1,foot:[104,132],kb:-1},B:{hand:[110,80]},
+  notes:["Inclina el torso unos 45° con la espalda recta y las rodillas flexionadas.","Tira de la barra hacia el ombligo juntando las escápulas.","Baja controlando, sin perder la posición de la espalda."],
+  errors:["Erguirse en cada repetición para ayudarse.","Redondear la zona lumbar."],
+  guides:[["espalda recta","sh"],["al ombligo","ha"]],muscles:[["Espalda",100,"sh",-8,10],["Bíceps",50,"el",0,0]],err:{t:25},errLabel:"Error: erguirse al tirar"},
+ pb6:{muscle:"Bíceps",A:{h:[100,80],t:0,hand:[103,86],eb:1,foot:[100,132],kb:-1},B:{hand:[113,48]},
+  notes:["De pie, codos pegados al cuerpo.","Sube una mancuerna girando la palma hacia arriba, sin mover el codo.","Baja en 2–3 s hasta estirar del todo y alterna."],
+  errors:["Balancear el cuerpo.","Adelantar el codo al subir."],
+  guides:[["codo pegado","el"],["gira la palma","ha"]],muscles:[["Bíceps",100,"el",0,0]],err:{hand:[124,58]},errLabel:"Error: adelantar el codo"},
+ pb7:{muscle:"Bíceps y antebrazo",A:{h:[100,80],t:0,hand:[103,86],eb:1,foot:[100,132],kb:-1},B:{hand:[113,48]},
+  notes:["Palmas enfrentadas (agarre neutro) todo el recorrido.","Sube sin mover el codo y aprieta arriba un segundo.","Baja despacio hasta estirar."],
+  errors:["Hacerlo con impulso.","Recorrido corto."],
+  guides:[["agarre neutro","ha"],["codo quieto","el"]],muscles:[["Bíceps",100,"el",0,0]],err:{t:-16},errLabel:"Error: balancear el cuerpo"},
+ pb8:{eq:"step",muscle:"Gemelos",A:{h:[100,76],t:0,hand:[101,82],eb:1,foot:[100,128],kb:-1},B:{h:[100,70],hand:[101,76],foot:[100,122]},
+  notes:["Apoya la punta del pie en un escalón o en un disco y sujétate con una mano.","Sube lo más alto posible y aguanta 1 s arriba.","Baja hasta notar estiramiento en el gemelo y aguanta 1 s abajo."],
+  errors:["Rebotar abajo.","Medio recorrido rápido."],
+  guides:[["aguanta 1 s arriba","ha"],["estira abajo","kn"]],muscles:[["Gemelos",100,"kn",0,14]],err:{h:[100,82],foot:[100,132]},errLabel:"Error: medio recorrido"},
 };
 const EQ2={
  flat:'<rect x="66" y="90" width="80" height="8" rx="3" fill="#33404d"/><path d="M76 98V132M136 98V132" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/>',
  row:'<rect x="100" y="90" width="66" height="8" rx="3" fill="#33404d"/><path d="M108 98V132M158 98V132" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/>',
- bulg:'<rect x="22" y="96" width="54" height="8" rx="3" fill="#33404d"/><path d="M30 104V132M68 104V132" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/>'};
+ bulg:'<rect x="22" y="96" width="54" height="8" rx="3" fill="#33404d"/><path d="M30 104V132M68 104V132" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/>',
+ incl:'<path d="M110 100H150M114 100V132M146 100V132" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/><path d="M134 99L88 70" stroke="#33404d" stroke-width="8" stroke-linecap="round"/>',
+ seat:'<rect x="72" y="100" width="42" height="7" rx="3" fill="#33404d"/><path d="M76 107V132M110 107V132M76 100V58" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/>',
+ dips:'<rect x="46" y="92" width="38" height="7" rx="3" fill="#33404d"/><path d="M50 99V132M80 99V132" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/><rect x="128" y="97" width="32" height="6" rx="3" fill="#33404d"/><path d="M132 103V132M156 103V132M156 97V68" stroke="#4a5866" stroke-width="5" stroke-linecap="round"/>',
+ mat:'<rect x="8" y="130" width="184" height="4" rx="2" fill="#26313d"/>',
+ step:'<rect x="84" y="128" width="34" height="6" rx="2" fill="#33404d"/>'};
 const Dv=a=>{const r=a*Math.PI/180;return[Math.sin(r),-Math.cos(r)]};
 const ADv=(p,v,l)=>[p[0]+v[0]*l,p[1]+v[1]*l];
 function ikv(r,t,L1,L2,s){let dx=t[0]-r[0],dy=t[1]-r[1],d=Math.hypot(dx,dy);const m=L1+L2-.01;
@@ -416,7 +477,8 @@ function bodySVG(f,q,ghost){
  s+=`<circle cx="${f1(hd[0])}" cy="${f1(hd[1])}" r="7.5" fill="${skin}" opacity="${op}"/>`;
  if(!ghost)s+=`<path d="M${f1(hd[0]-7.5)} ${f1(hd[1]-1)}a7.5 7.5 0 0 1 15 0z" fill="#2b2118"/>`;
  s+=limb(sh,el,11,8.5,shirt,op)+limb(el,ha,8.5,6,skin,op);
- if(!ghost)s+=dumbbell(ha,Math.atan2(ha[1]-el[1],ha[0]-el[0])+Math.PI/2);
+ if(!ghost&&f.prop==="bar")s+=`<circle cx="${f1(ha[0])}" cy="${f1(ha[1])}" r="11" fill="#e5484d"/><circle cx="${f1(ha[0])}" cy="${f1(ha[1])}" r="3" fill="#10161d"/>`;
+ else if(!ghost&&f.prop!=="none")s+=dumbbell(ha,Math.atan2(ha[1]-el[1],ha[0]-el[0])+Math.PI/2);
  return {svg:s,pts:{sh,el,kn,ha,hd}}}
 function figFrame(id,u,opt){opt=opt||{};const guides=opt.guides;
  const f=FIG[id],q=poseAt(f,u);
@@ -448,7 +510,7 @@ function jointAngle(id,u){const f=FIG[id],q=poseAt(f,u);
  const ang=(a,b,c)=>{const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];
   const cos=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2));
   return Math.round(Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI)};
- return id==="pb9"?["Rodilla",ang(q.h,kn,an)]:["Codo",ang(sh,el,ha)]}
+ return (id==="pb9"||id==="pb3")?["Rodilla",ang(q.h,kn,an)]:["Codo",ang(sh,el,ha)]}
 const techState={};
 function toggleTech(ei,btn){
  const panel=$("#tech-"+ei),e=EX[ei],f=FIG[e.fig];

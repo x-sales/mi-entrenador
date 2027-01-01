@@ -230,11 +230,12 @@ nav button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
     <label class="small mut">Correo
      <input id="authEmail" type="email" autocomplete="email" placeholder="tu@correo.es"
       style="width:100%;min-height:52px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;padding:10px;margin:6px 0"></label>
-    <button class="btn" id="authSend">Crear mi cuenta</button>
-    <label class="small mut">Contraseña que tú elijas (mínimo 8 caracteres, no la compartas en el chat)
+    <label class="small mut">Contraseña (mínimo 8 caracteres, no la compartas en el chat)
      <input id="authCode" type="password" autocomplete="new-password" placeholder="••••••••"
       style="width:100%;min-height:52px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;padding:10px;margin:6px 0"></label>
-    <button class="btn ghost" id="authVerify">Ya tengo cuenta: entrar</button>
+    <button class="btn" id="authVerify">Entrar</button>
+    <button class="btn ghost" id="authSend">Crear mi cuenta</button>
+    <button class="btn ghost" id="resetBtn">Olvidé la contraseña</button>
    </div>
    <button class="btn ghost" id="authOut" hidden>Cerrar sesión</button>
   </div>

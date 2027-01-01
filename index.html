@@ -164,7 +164,7 @@ body{padding-bottom:118px}
    <div class="exhead"><h2 style="margin:0">Sesión A · Empuje</h2><span class="pill" id="setCount">0/9 series</span></div>
    <p class="small mut" style="margin:4px 0 2px">Los mismos 9 ejercicios de tu sesión A original. Al marcar ✓ una serie, el descanso arranca solo con su tiempo. El RIR solo cuenta si lo tocas.</p>
    <div class="tempo" aria-hidden="true"><i id="sessBar"></i></div>
-   <div id="exList"></div>
+   <div style="display:flex;gap:8px;margin:8px 0"><button class="chip" id="dayA" aria-pressed="true">Sesión A · Empuje</button><button class="chip" id="dayB" aria-pressed="false">Sesión B · Tirón y pierna</button></div><div id="exList"></div>
    <div class="row"><div><b>Descanso</b><div class="small mut">Al terminar, pitido y push aunque bloquees el móvil.</div></div>
    <div style="text-align:right"><div class="restBig" id="restNum">1:30</div>
    <button class="techBtn" id="restBtn" style="margin-top:6px">Empezar descanso</button></div></div>
@@ -320,7 +320,7 @@ function seed(){let s=42;const rnd=()=>((s=(s*1103515245+12345)%2147483648)/2147
  return{days,real:false}}
 let DATA=seed();
 
-const EX=[
+const EXA=[
 {id:"pa1",n:"Press de banca con mancuernas",fig:"pa1",tag:"pecho · 8–12 · kg/mancuerna",w:20,r:10,sets:4,rest:120},
 {id:"pa2",n:"Press inclinado con mancuernas",tag:"pecho alto · 10–12 · kg/mancuerna",w:18,r:11,sets:3,rest:90},
 {id:"pa3",n:"Aperturas con mancuernas",tag:"pecho · 12–15 · kg/mancuerna",w:12,r:13,sets:3,rest:75},
@@ -330,6 +330,16 @@ const EX=[
 {id:"pa7",n:"Fondos entre banco y silla",tag:"tríceps · 12–20 · peso corporal",w:0,r:15,sets:3,rest:60},
 {id:"pa8",n:"Plancha (frontal y lateral)",tag:"core · 30–60 seg",w:0,r:45,sets:3,rest:45},
 {id:"a6",n:"Abdominales (recto y oblicuos)",tag:"core · 50 reps",w:0,r:50,sets:4,rest:60}];
+const EXB=[
+{id:"pb9",n:"Sentadilla búlgara con mancuernas",fig:"pb9",tag:"pierna · 8–12 por pierna · kg/mancuerna",w:10,r:10,sets:3,rest:90},
+{id:"pb2",n:"Peso muerto rumano con barra",tag:"femoral y glúteo · 8–12 · kg total",w:26,r:10,sets:4,rest:120},
+{id:"pb3",n:"Zancadas caminando",tag:"pierna · 10–12 · kg/mancuerna",w:16,r:11,sets:3,rest:90},
+{id:"pb4",n:"Remo a una mano",fig:"pb4",tag:"espalda · 8–12 · kg/mancuerna",w:24,r:10,sets:4,rest:90},
+{id:"pb5",n:"Remo con barra inclinado",tag:"espalda · 8–12 · kg total",w:26,r:10,sets:3,rest:90},
+{id:"pb6",n:"Curl de bíceps alterno",tag:"bíceps · 8–12 · kg/mancuerna",w:18,r:10,sets:3,rest:60},
+{id:"pb7",n:"Curl martillo",tag:"bíceps · 10–12 · kg/mancuerna",w:14,r:11,sets:2,rest:60},
+{id:"pb8",n:"Gemelos de pie a una pierna",tag:"gemelos · 12–20 · kg (1 mancuerna)",w:22,r:15,sets:4,rest:45}];
+let EX=EXA;window.DAY="A";
 function renderSession(){
  $("#exList").innerHTML=EX.map((e,ei)=>`<div class="ex" data-exid="${e.id}"><div class="exhead"><div><h3>${e.n}</h3><span class="tiny mut">${e.tag}</span></div>${e.fig?`<svg class="mini" data-mini="${e.fig}" viewBox="0 0 200 140" aria-hidden="true"></svg>`:""}</div>
  ${Array.from({length:e.sets},(_,si)=>`<div class="set"><span class="sn">${si+1}</span>
@@ -345,6 +355,9 @@ function renderSession(){
  $$(".rir button").forEach(b=>b.onclick=()=>{const g=b.parentElement;
   g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))});
  countSets()}
+function setDay(d){window.DAY=d;EX=d==="A"?EXA:EXB;document.querySelector("#dayA").setAttribute("aria-pressed",d==="A");document.querySelector("#dayB").setAttribute("aria-pressed",d==="B");renderSession();animateMinis()}
+document.querySelector("#dayA").onclick=()=>setDay("A");
+document.querySelector("#dayB").onclick=()=>setDay("B");
 
 /* ===== Técnica animada: figura con volumen, no monigote ===== */
 const FIG={
@@ -783,7 +796,7 @@ document.querySelector("#finishBtn").addEventListener("click",async()=>{
  if(!user)return;
  const today=new Date().toISOString().slice(0,10);
  const {data:sess,error}=await sb.from("sessions")
-  .upsert({user_id:user.id,date:today,day:"A",ended_at:new Date().toISOString()},{onConflict:"user_id,date"})
+  .upsert({user_id:user.id,date:today,day:window.DAY||"A",ended_at:new Date().toISOString()},{onConflict:"user_id,date"})
   .select("id").single();
  if(error){$("#finishMsg").textContent+=" No se pudo guardar en tu cuenta: "+error.message;return}
  const rows=[];

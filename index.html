@@ -120,6 +120,9 @@ nav{background:var(--surface);backdrop-filter:none}
 .heat{grid-template-rows:repeat(7,10px);grid-auto-columns:10px;gap:2px;overflow-x:hidden}
 .cell{width:10px;height:10px}
 .demoBar{background:#3a2f10;border:1px solid var(--amber);color:#ffe9b0;border-radius:14px;padding:10px 12px;font-size:14px;margin:10px 0}
+
+nav{left:0;right:0;bottom:0;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom));z-index:50;transform:translateZ(0)}
+body{padding-bottom:118px}
 </style></head><body>
 <div class="wrap">
  <div class="demoBar" id="demoBar">Estás viendo <b>datos de ejemplo</b>. Entra en Cuenta e importa tu copia para ver los tuyos.</div>
@@ -158,8 +161,8 @@ nav{background:var(--surface);backdrop-filter:none}
    <div class="check"><button aria-pressed="false" aria-label="Hecho">✓</button><div><b>Segunda aproximación</b><div class="small mut">18 kg × 4, velocidad y control.</div></div></div>
    <p class="tiny mut" id="warmMsg">Tres toques y a la primera serie efectiva, ya caliente.</p></div>
   <div class="card">
-   <div class="exhead"><h2 style="margin:0">Sesión A</h2><span class="pill" id="setCount">0/9 series</span></div>
-   <p class="small mut" style="margin:4px 0 2px">Un toque por serie. El RIR solo cuenta si lo tocas: sin RIR explícito no hay subida de peso.</p>
+   <div class="exhead"><h2 style="margin:0">Sesión A · Empuje</h2><span class="pill" id="setCount">0/9 series</span></div>
+   <p class="small mut" style="margin:4px 0 2px">Los mismos 9 ejercicios de tu sesión A original. Al marcar ✓ una serie, el descanso arranca solo con su tiempo. El RIR solo cuenta si lo tocas.</p>
    <div class="tempo" aria-hidden="true"><i id="sessBar"></i></div>
    <div id="exList"></div>
    <div class="row"><div><b>Descanso</b><div class="small mut">Al terminar, pitido y push aunque bloquees el móvil.</div></div>
@@ -317,21 +320,28 @@ function seed(){let s=42;const rnd=()=>((s=(s*1103515245+12345)%2147483648)/2147
  return{days,real:false}}
 let DATA=seed();
 
-const EX=[{n:"Press banca con mancuernas",fig:"pa1",tag:"pecho · 6–10",w:24,r:8,sets:3},
-{n:"Remo con mancuerna",fig:"pb4",tag:"espalda · 8–12",w:26,r:10,sets:3},
-{n:"Sentadilla búlgara",fig:"pb9",tag:"cuádriceps · 8–12",w:16,r:9,sets:3}];
+const EX=[
+{id:"pa1",n:"Press de banca con mancuernas",fig:"pa1",tag:"pecho · 8–12 · kg/mancuerna",w:20,r:10,sets:4,rest:120},
+{id:"pa2",n:"Press inclinado con mancuernas",tag:"pecho alto · 10–12 · kg/mancuerna",w:18,r:11,sets:3,rest:90},
+{id:"pa3",n:"Aperturas con mancuernas",tag:"pecho · 12–15 · kg/mancuerna",w:12,r:13,sets:3,rest:75},
+{id:"pa4",n:"Press de hombro sentado",tag:"hombro · 8–12 · kg/mancuerna",w:16,r:10,sets:3,rest:90},
+{id:"pa5",n:"Elevaciones laterales",tag:"hombro · 12–20 · kg/mancuerna",w:8,r:15,sets:3,rest:60},
+{id:"pa6",n:"Press francés con barra",tag:"tríceps · 10–12 · kg total",w:22,r:11,sets:3,rest:75},
+{id:"pa7",n:"Fondos entre banco y silla",tag:"tríceps · 12–20 · peso corporal",w:0,r:15,sets:3,rest:60},
+{id:"pa8",n:"Plancha (frontal y lateral)",tag:"core · 30–60 seg",w:0,r:45,sets:3,rest:45},
+{id:"a6",n:"Abdominales (recto y oblicuos)",tag:"core · 50 reps",w:0,r:50,sets:4,rest:60}];
 function renderSession(){
- $("#exList").innerHTML=EX.map((e,ei)=>`<div class="ex"><div class="exhead"><div><h3>${e.n}</h3><span class="tiny mut">${e.tag}</span></div><svg class="mini" data-mini="${e.fig}" viewBox="0 0 200 140" aria-hidden="true"></svg></div>
+ $("#exList").innerHTML=EX.map((e,ei)=>`<div class="ex" data-exid="${e.id}"><div class="exhead"><div><h3>${e.n}</h3><span class="tiny mut">${e.tag}</span></div>${e.fig?`<svg class="mini" data-mini="${e.fig}" viewBox="0 0 200 140" aria-hidden="true"></svg>`:""}</div>
  ${Array.from({length:e.sets},(_,si)=>`<div class="set"><span class="sn">${si+1}</span>
   <label class="f"><input inputmode="decimal" value="${e.w}" aria-label="Peso serie ${si+1} ${e.n}"><span>kg</span></label>
   <label class="f"><input inputmode="numeric" value="${e.r}" aria-label="Repeticiones serie ${si+1} ${e.n}"><span>reps</span></label>
   <button class="done" aria-pressed="false" aria-label="Marcar serie ${si+1} de ${e.n}">✓</button></div>
   <div class="rir">RIR ${[0,1,2,3].map(v=>`<button aria-pressed="false" data-rir="${v}">${v}</button>`).join("")}</div>`).join("")}
- <button class="techBtn" data-tech="${ei}" aria-expanded="false">Ver técnica</button>
+ ${e.fig?`<button class="techBtn" data-tech="${ei}" aria-expanded="false">Ver técnica</button>`:""}
  <div class="techPanel" id="tech-${ei}" hidden></div>
  </div>`).join("");
  $$(".techBtn").forEach(b=>b.onclick=()=>toggleTech(+b.dataset.tech,b));
- $$(".done").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");countSets()});
+ $$(".done").forEach((b,i)=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);countSets();if(on){const exEl=b.closest(".ex");const ex=EX.find(x=>x.id===exEl.dataset.exid);startRest(ex?ex.rest:90)}});
  $$(".rir button").forEach(b=>b.onclick=()=>{const g=b.parentElement;
   g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))});
  countSets()}
@@ -500,6 +510,7 @@ $("#finishBtn").onclick=()=>{const done=$$(".done").filter(b=>b.getAttribute("ar
 
 /* descanso con pitido */
 let restInt=null;
+function startRest(sec){const num=$("#restNum"),btn=$("#restBtn");if(restInt)clearInterval(restInt);let left=sec;btn.textContent="Cancelar";const tick=()=>{num.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left<=0){clearInterval(restInt);restInt=null;btn.textContent="Empezar descanso";try{const ac=new (window.AudioContext||window.webkitAudioContext)();[0,220,440].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+t/1000);o.start(ac.currentTime+t/1000);o.stop(ac.currentTime+t/1000+.18)})}catch(e){}if(navigator.vibrate)navigator.vibrate([120,60,120]);num.textContent="¡A por la siguiente!"}left--};tick();restInt=setInterval(tick,1000);document.querySelector("#restNum").scrollIntoView({block:"nearest",behavior:"smooth"})}
 $("#restBtn").onclick=()=>{
  const num=$("#restNum"),btn=$("#restBtn");
  if(restInt){clearInterval(restInt);restInt=null;num.textContent="1:30";btn.textContent="Empezar descanso";return}
@@ -781,7 +792,7 @@ document.querySelector("#finishBtn").addEventListener("click",async()=>{
    const inputs=setEl.querySelectorAll("input");
    const done=setEl.querySelector(".done").getAttribute("aria-pressed")==="true";
    const rirBtn=exEl.querySelectorAll(".rir")[si]?.querySelector('button[aria-pressed="true"]');
-   rows.push({user_id:user.id,session_id:sess.id,exercise_id:"ex"+ei,set_index:si,
+   rows.push({user_id:user.id,session_id:sess.id,exercise_id:exEl.dataset.exid||("ex"+ei),set_index:si,
     weight_kg:parseFloat(inputs[0].value.replace(",","."))||null,
     reps:parseInt(inputs[1].value)||null,
     rir:rirBtn?+rirBtn.dataset.rir:null,rir_explicit:!!rirBtn,done})})});

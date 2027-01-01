@@ -182,7 +182,7 @@ nav{background:var(--surface);backdrop-filter:none}
    <div class="row"><div><b>Descanso terminado</b><div class="small mut">Aviso aunque bloquees el móvil: push del servidor, no solo pitido.</div></div><button class="tgl" aria-pressed="true">Sí</button></div>
    <div class="row"><div><b>Proteína a las 21:00</b><div class="small mut">Solo si vas por debajo del objetivo del día.</div></div><button class="tgl" aria-pressed="true">Sí</button></div>
    <div class="row"><div><b>Descarga y récords</b><div class="small mut">Semana de descarga cuando toca y PR cuando lo bates.</div></div><button class="tgl" aria-pressed="false">No</button></div>
-   <p class="tiny mut">Push web real en iPhone: la app instalada en pantalla de inicio puede recibirlas. Sin cuenta de Apple Developer.</p></div>
+   <button class="btn" id="pushBtn">Activar notificaciones push</button><p class="small mut" id="pushMsg"></p><p class="tiny mut">Push web real en iPhone: la app instalada en pantalla de inicio puede recibirlas. Sin cuenta de Apple Developer.</p></div>
  </section>
 
  <section id="tab-calendario" hidden>
@@ -814,6 +814,21 @@ if(location.hash.includes("type=recovery")){
   if(!error){history.replaceState(null,"",location.pathname);loadData()}};
  document.querySelector("#authForm").appendChild(b);
 }
+
+/* push web */
+const VAPID_PUBLIC="BPfZyxm1avzOb1AlVimeFyoCklaDF_TFeytAIVkWjnt1WVMlFhQmWDxbR2p-yAecXWVzHT2D4C6Bkuum8Ap-A_Q";
+function b64ToU8(s){const pad="=".repeat((4-s.length%4)%4);const b=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+document.querySelector("#pushBtn").onclick=async()=>{
+ const m=document.querySelector("#pushMsg");
+ if(!user){m.textContent="Entra en Cuenta primero.";return}
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)){m.textContent="Este navegador no admite push. Abre FORJA desde la pantalla de inicio.";return}
+ const perm=await Notification.requestPermission();
+ if(perm!=="granted"){m.textContent="Permiso denegado. Actívalo en Ajustes > Notificaciones > FORJA.";return}
+ const reg=await navigator.serviceWorker.ready;
+ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC)});
+ const j=sub.toJSON();
+ const{error}=await sb.from("push_subscriptions").upsert({user_id:user.id,endpoint:j.endpoint,keys:j.keys},{onConflict:"endpoint"});
+ m.textContent=error?("Error: "+error.message):"Push activado. Te llegará el readiness y los avisos del entrenador."};
 /* importar copia original a la cuenta */
 document.querySelector("#importFile").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;

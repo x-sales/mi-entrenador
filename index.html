@@ -779,6 +779,17 @@ document.querySelector("#finishBtn").addEventListener("click",async()=>{
  $("#finishMsg").textContent+=e2?(" Series no guardadas: "+e2.message):" Guardado en tu cuenta FORJA."});
 
 
+
+document.querySelector("#resetBtn").onclick=async()=>{
+ const email=document.querySelector("#authEmail").value.trim().toLowerCase();
+ if(!email){setStatus("Escribe tu correo y pulsa Olvidé la contraseña.");return}
+ const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://x-sales.github.io/mi-entrenador/"});
+ setStatus(error?("Error: "+error.message):"Te he enviado un correo para cambiar la contraseña. Ábrelo en este iPhone.")};
+sb.auth.onAuthStateChange(async(ev)=>{
+ if(ev==="PASSWORD_RECOVERY"){
+  const np=prompt("Escribe tu nueva contraseña de FORJA (mínimo 6 caracteres):");
+  if(np&&np.length>=6){const{error}=await sb.auth.updateUser({password:np});setStatus(error?("Error: "+error.message):"Contraseña cambiada. Ya estás dentro.")}
+ }});
 /* importar copia original a la cuenta */
 document.querySelector("#importFile").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;
